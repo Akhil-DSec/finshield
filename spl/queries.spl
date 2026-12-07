@@ -1,0 +1,75 @@
+# FinShield SPL queries — run against index=fin_sec.
+# All data is synthetic. Queries are written for the field names produced
+# by src/splunk_hec.py (JSON events) and by scripts/generate_sample_data.py.
+# NOT TESTED IN A LIVE SPLUNK — see spl/INGESTION.md.
+
+# Q01 — High-risk transactions (risk_score >= 70)
+index=fin_sec sourcetype=fin:fraud risk_score>=70
+| table _time account_id txn_id rule severity risk_score description
+
+# Q02 — Transaction velocity: accounts with >5 transactions in 10 minutes
+index=fin_sec sourcetype=fin:transactions
+| bin _time span=10m
+| stats count AS txn_count sum(amount) AS total_amount by account_id _time
+| where txn_count>5
+| sort -txn_count
+
+# Q03 — Account takeover indicators: password reset then foreign login
+index=fin_sec sourcetype=fin:auth password_reset=true
+| eval window_start=_time, window_end=_time+3600
+| join account_id [ search index=fin_sec sourcetype=fin:auth country!="US"
+    | rename _time AS login_time, country AS login_country, city AS login_city ]
+| where login_time>=window_start AND login_time<=window_end
+| table _time account_id login_city login_country
+
+# Q04 — Logins from unusual locations (country outside the account's usual US)
+index=fin_sec sourcetype=fin:auth country!="US"
+| stats count AS foreign_logins values(city) AS cities by account_id country
+| sort -foreign_logins
+
+# Q05 — Card testing: many small authorisations in 5 minutes
+index=fin_sec sourcetype=fin:transactions txn_type="purchase" amount<=5
+| bin _time span=5m
+| stats count AS small_auths by account_id _time
+| where small_auths>4
+| sort -small_auths
+
+# Q06 — Large wires to new or unknown beneficiaries
+index=fin_sec sourcetype=fin:transactions txn_type="wire" amount>=10000
+| search merchant="*New*" OR merchant="*Unknown*"
+| table _time account_id amount merchant city country
+
+# Q07 — Largest transactions by account (top 10)
+index=fin_sec sourcetype=fin:transactions
+| sort -amount
+| head 10
+| table _time account_id txn_type amount merchant channel city country
+
+# Q08 — Alerts by rule and severity over time
+index=fin_sec sourcetype=fin:fraud
+| timechart span=1d count by rule
+
+# Q09 — Total flagged amount per account
+index=fin_sec sourcetype=fin:fraud
+| join txn_id [ search index=fin_sec sourcetype=fin:transactions
+    | fields txn_id amount ]
+| stats sum(amount) AS flagged_amount count AS alerts by account_id
+| sort -flagged_amount
+
+# Q10 — Failed logins followed by a successful login (possible brute force)
+index=fin_sec sourcetype=fin:auth
+| stats count(eval(success="false")) AS failed count(eval(success="true")) AS ok by account_id
+| where failed>3 AND ok>0
+| sort -failed
+
+# Q11 — After-hours high-value transactions (22:00-05:00, amount > $1,000)
+index=fin_sec sourcetype=fin:transactions amount>1000
+| eval hour=strftime(_time, "%H")
+| where hour>=22 OR hour<5
+| table _time account_id amount merchant channel city
+
+# Q12 — Accounts with alerts across multiple rules (cross-rule correlation)
+index=fin_sec sourcetype=fin:fraud
+| stats dc(rule) AS distinct_rules values(rule) AS rules count AS alerts by account_id
+| where distinct_rules>=2
+| sort -distinct_rules

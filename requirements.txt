@@ -1,0 +1,11 @@
+# FinShield — Financial Cybersecurity and Fraud Monitoring
+
+streamlit
+fastapi
+uvicorn
+pandas
+numpy
+scikit-learn
+plotly
+matplotlib
+pytest

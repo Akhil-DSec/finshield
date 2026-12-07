@@ -1,0 +1,50 @@
+<dashboard version="1.1">
+  <label>FinShield — Financial Fraud Monitoring</label>
+  <description>Synthetic banking data only. Lab demonstration.</description>
+  <row>
+    <panel>
+      <title>Alerts by rule</title>
+      <chart>
+        <search>
+          <query>index=fin_sec sourcetype=fin:fraud | stats count by rule</query>
+          <earliest>-7d@d</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">column</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>High-risk transactions (risk &gt;= 70)</title>
+      <table>
+        <search>
+          <query>index=fin_sec sourcetype=fin:fraud risk_score&gt;=70 | table _time account_id txn_id rule severity risk_score</query>
+          <earliest>-7d@d</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Flagged amount by account</title>
+      <chart>
+        <search>
+          <query>index=fin_sec sourcetype=fin:fraud | join txn_id [ search index=fin_sec sourcetype=fin:transactions | fields txn_id amount ] | stats sum(amount) AS flagged_amount by account_id</query>
+          <earliest>-7d@d</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Foreign logins by account</title>
+      <table>
+        <search>
+          <query>index=fin_sec sourcetype=fin:auth country!="US" | stats count by account_id country city</query>
+          <earliest>-7d@d</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</dashboard>
