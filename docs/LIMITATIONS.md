@@ -16,9 +16,9 @@
   environment; no search, dashboard, or alert has been executed, and no
   Splunk screenshot exists. See `spl/INGESTION.md` for what to test in a
   trial.
-- **No real Streamlit dashboard screenshot.** This environment is
-  headless. Run the app on your own machine and capture screenshots
-  under `docs/screenshots/`.
+- **Dashboard screenshots exist.** Real screenshots of the live dashboard
+  and Transaction Monitor are in `docs/screenshots/` (dashboard.png,
+  transactions.png), captured from the running app with a headless browser.
 - **Authentication is not implemented** in the Streamlit app (demo
   analyst identity is hard-coded as "analyst"). Do not expose it
   publicly.

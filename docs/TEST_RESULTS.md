@@ -34,8 +34,8 @@ Command: `streamlit run app.py --server.port 8501 --server.headless true`
 
 **Result: HTTP 200** on `http://localhost:8501/`. Server started, served
 the app, and was stopped afterwards. No errors in the server log.
-No genuine dashboard screenshot exists (headless VM) — the user must
-capture one on their own machine.
+Real dashboard screenshots exist in `docs/screenshots/` (dashboard.png,
+transactions.png), captured from the live app with a headless browser.
 
 ## FastAPI smoke test
 
