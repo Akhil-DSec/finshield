@@ -79,3 +79,7 @@ No Splunk is installed in this environment. Configuration, queries,
 dashboard and alerts are provided in `spl/` with an ingestion guide
 (`spl/INGESTION.md`). Live testing against a Splunk Enterprise trial is
 documented as remaining work in `docs/LIMITATIONS.md`.
+
+## Contact
+
+Questions or opportunities: akhil.cyg@gmail.com
