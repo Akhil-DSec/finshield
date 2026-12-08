@@ -26,9 +26,14 @@ st.set_page_config(page_title="FinShield — Financial Fraud Monitoring",
 
 
 def get_conn():
-    if "conn" not in st.session_state:
-        st.session_state.conn = database.connect(DB_PATH)
-    return st.session_state.conn
+    # Fresh connection on every call. Streamlit may run each rerun on a
+    # different thread, and a sqlite3 connection can only be used in the
+    # thread that created it — caching it in session_state crashed page
+    # switches with sqlite3.ProgrammingError. The previous run's
+    # connection is discarded when the module-level `conn` is reassigned
+    # and closed by garbage collection. (src/api.py already opens a
+    # fresh connection per call.)
+    return database.connect(DB_PATH)
 
 
 def ensure_seeded():
