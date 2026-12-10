@@ -1,6 +1,6 @@
 # FinShield — Ownership
 
-This project was built by **Akhil-Bade** (GitHub: Akhil-DSec) as a
+This project was built by **Akhil Reddy Bade** (GitHub: Akhil-DSec) as a
 portfolio lab project. All code, synthetic data, detection rules, tests,
 documentation and Splunk configuration in this repository were written
 by the author for learning and demonstration.
